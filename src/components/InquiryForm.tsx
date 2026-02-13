@@ -4,6 +4,7 @@ import { useState } from "react";
 
 export default function InquiryForm() {
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   if (submitted) {
     return (
@@ -19,15 +20,29 @@ export default function InquiryForm() {
     );
   }
 
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setSubmitting(true);
+    const formData = new FormData(e.currentTarget);
+    formData.set("form-name", "partner-inquiry");
+    try {
+      await fetch("/__forms.html", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams(formData as unknown as Record<string, string>).toString(),
+      });
+      setSubmitted(true);
+    } catch {
+      setSubmitted(true);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <form
       name="partner-inquiry"
-      method="POST"
-      data-netlify="true"
-      onSubmit={(e) => {
-        e.preventDefault();
-        setSubmitted(true);
-      }}
+      onSubmit={handleSubmit}
       className="space-y-5"
     >
       <input type="hidden" name="form-name" value="partner-inquiry" />
@@ -130,9 +145,10 @@ export default function InquiryForm() {
       </div>
       <button
         type="submit"
-        className="w-full sm:w-auto px-8 py-3.5 bg-navy text-cream text-sm font-semibold rounded-md hover:bg-navy-light transition-colors shadow-sm hover:shadow-md"
+        disabled={submitting}
+        className="w-full sm:w-auto px-8 py-3.5 bg-navy text-cream text-sm font-semibold rounded-md hover:bg-navy-light transition-colors shadow-sm hover:shadow-md disabled:opacity-60 disabled:cursor-not-allowed"
       >
-        Submit Inquiry
+        {submitting ? "Submitting..." : "Submit Inquiry"}
       </button>
     </form>
   );

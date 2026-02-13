@@ -1,0 +1,35 @@
+<!--
+  This file declares Netlify Forms for @netlify/plugin-nextjs v5.
+  The plugin detects form names from this static HTML file.
+  Actual form submissions are handled via fetch() in the React components.
+-->
+<!DOCTYPE html>
+<html>
+<head><title>Forms</title></head>
+<body>
+  <form name="partner-inquiry" netlify hidden>
+    <input name="name" type="text" />
+    <input name="organization" type="text" />
+    <input name="email" type="email" />
+    <input name="phone" type="tel" />
+    <select name="interest"><option value=""></option></select>
+    <select name="budget"><option value=""></option></select>
+    <textarea name="notes"></textarea>
+  </form>
+
+  <form name="contact" netlify hidden>
+    <input name="name" type="text" />
+    <input name="email" type="email" />
+    <input name="subject" type="text" />
+    <textarea name="message"></textarea>
+  </form>
+
+  <form name="careers" netlify hidden>
+    <input name="name" type="text" />
+    <input name="email" type="email" />
+    <select name="role"><option value=""></option></select>
+    <input name="portfolio" type="url" />
+    <textarea name="message"></textarea>
+  </form>
+</body>
+</html>

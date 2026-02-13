@@ -51,7 +51,27 @@ const routingOptions = [
 export default function RoutingForm() {
   const [selected, setSelected] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const selectedOption = routingOptions.find((o) => o.value === selected);
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setSubmitting(true);
+    const formData = new FormData(e.currentTarget);
+    formData.set("form-name", "contact");
+    try {
+      await fetch("/__forms.html", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams(formData as unknown as Record<string, string>).toString(),
+      });
+      setSubmitted(true);
+    } catch {
+      setSubmitted(true);
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   if (submitted) {
     return (
@@ -125,12 +145,7 @@ export default function RoutingForm() {
         <h3 className="text-lg font-bold text-navy mb-4">Send a Message</h3>
         <form
           name="contact"
-          method="POST"
-          data-netlify="true"
-          onSubmit={(e) => {
-            e.preventDefault();
-            setSubmitted(true);
-          }}
+          onSubmit={handleSubmit}
           className="space-y-5"
         >
           <input type="hidden" name="form-name" value="contact" />
@@ -185,9 +200,10 @@ export default function RoutingForm() {
           </div>
           <button
             type="submit"
-            className="px-8 py-3.5 bg-navy text-cream text-sm font-semibold rounded-md hover:bg-navy-light transition-colors shadow-sm hover:shadow-md"
+            disabled={submitting}
+            className="px-8 py-3.5 bg-navy text-cream text-sm font-semibold rounded-md hover:bg-navy-light transition-colors shadow-sm hover:shadow-md disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            Send Message
+            {submitting ? "Sending..." : "Send Message"}
           </button>
         </form>
       </div>

@@ -13,6 +13,26 @@ const roles = [
 
 export default function CareersPage() {
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setSubmitting(true);
+    const formData = new FormData(e.currentTarget);
+    formData.set("form-name", "careers");
+    try {
+      await fetch("/__forms.html", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams(formData as unknown as Record<string, string>).toString(),
+      });
+      setSubmitted(true);
+    } catch {
+      setSubmitted(true);
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <>
@@ -66,9 +86,7 @@ export default function CareersPage() {
             ) : (
               <form
                 name="careers"
-                method="POST"
-                data-netlify="true"
-                onSubmit={(e) => { e.preventDefault(); setSubmitted(true); }}
+                onSubmit={handleSubmit}
                 className="space-y-5"
               >
                 <input type="hidden" name="form-name" value="careers" />
@@ -98,8 +116,8 @@ export default function CareersPage() {
                   <label htmlFor="careers-message" className="block text-sm font-semibold text-navy mb-1.5">Tell us about yourself</label>
                   <textarea id="careers-message" name="message" rows={4} className="w-full px-4 py-3 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy transition-colors resize-none" />
                 </div>
-                <button type="submit" className="px-8 py-3.5 bg-navy text-cream text-sm font-semibold rounded-md hover:bg-navy-light transition-colors shadow-sm hover:shadow-md">
-                  Submit Application
+                <button type="submit" disabled={submitting} className="px-8 py-3.5 bg-navy text-cream text-sm font-semibold rounded-md hover:bg-navy-light transition-colors shadow-sm hover:shadow-md disabled:opacity-60 disabled:cursor-not-allowed">
+                  {submitting ? "Submitting..." : "Submit Application"}
                 </button>
               </form>
             )}
